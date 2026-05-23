@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рекомендации — grotesque</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .rec-header {
+            padding: 32px;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .rec-title {
+            font-size: 42px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .rec-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .spotify-connect {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--accent);
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 16px;
+            transition: all 0.3s;
+        }
+        
+        .spotify-connect:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        
+        .tracks-container {
+            padding: 32px;
+        }
+        
+        .track-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .track-table th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .track-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .track-table tr {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .track-table tr:hover {
+            background: var(--bg-hover);
+        }
+        
+        .track-num {
+            width: 40px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .track-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            overflow: hidden;
+        }
+        
+        .track-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .track-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .track-artist {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .track-source {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .track-source.spotify {
+            background: rgba(30, 215, 96, 0.15);
+            color: #1ed760;
+        }
+        
+        .track-source.local {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent);
+        }
+        
+        .track-duration {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <a href="/" class="sidebar-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ff0040"/>
+                    <stop offset="100%" style="stop-color:#8b0000"/>
+                </linearGradient>
+            </defs>
+            <polygon points="100,5 108,60 115,70 100,180 85,70 92,60" fill="url(#lg)"/>
+            <polygon points="100,50 80,75 15,15 40,80 60,95 85,85" fill="url(#lg)"/>
+            <polygon points="100,50 120,75 185,15 160,80 140,95 115,85" fill="url(#lg)"/>
+            <polygon points="100,140 108,150 100,195 92,150" fill="url(#lg)"/>
+        </svg>
+        <span class="sidebar-logo-text">grotesque</span>
+    </a>
+    <nav class="sidebar-nav">
+        <a href="/" class="nav-link">🏠 Главная</a>
+        <a href="/library" class="nav-link">📚 Библиотека</a>
+        <a href="/recommendations" class="nav-link active">🤖 Рекомендации</a>
+        <a href="/profile" class="nav-link">👤 Профиль</a>
+        <a href="/upload" class="nav-link">➕ Загрузить</a>
+        <a href="/logout" class="nav-link">🚪 Выйти</a>
+    </nav>
+</aside>
+
+<main class="main-content">
+    <div class="rec-header">
+        <div class="topbar" style="background: transparent; padding: 0 0 24px 0; border: none;">
+            <div class="greeting" style="font-size: 24px;">Рекомендации</div>
+            <button class="theme-toggle" onclick="toggleTheme()"><span class="theme-icon">🌙</span></button>
+        </div>
+        
+        <h1 class="rec-title">Подборки для вас</h1>
+        <p class="rec-subtitle">Персональные рекомендации на основе вашего вкуса</p>
+        
+        {% if not session.get('spotify_access_token') %}
+            <a href="/spotify/login" class="spotify-connect">
+                <span>🔗</span>
+                <span>Подключить Spotify</span>
+            </a>
+        {% else %}
+            <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px;">
+                <span style="color: var(--success);">✓</span>
+                <span style="color: var(--text-secondary);">Spotify подключён</span>
+                <a href="/spotify/disconnect" style="color: var(--text-muted); font-size: 12px; text-decoration: underline;">Отключить</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="tracks-container">
+        <div id="recommendations-list">
+            <div class="empty-state">
+                <div class="empty-state-icon">🤖</div>
+                <div>Загрузка рекомендаций...</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="player">
+    <div class="player-left">
+        <div class="player-cover" id="playerCover">🎵</div>
+        <div class="player-track-info">
+            <p class="player-track-name" id="playerTrackName">Не воспроизводится</p>
+            <p class="player-track-artist" id="playerTrackArtist">Выберите трек</p>
+        </div>
+    </div>
+    <div class="player-center">
+        <div class="player-controls">
+            <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
+            <button class="ctrl-btn play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+            <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
+        </div>
+        <div class="player-progress">
+            <span id="currentTime">0:00</span>
+            <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0">
+            <span id="totalTime">0:00</span>
+        </div>
+    </div>
+    <div class="player-right">
+        <span>🔊</span>
+        <input type="range" class="volume-bar" min="0" max="100" value="75">
+    </div>
+</footer>
+
+<div id="toastContainer"></div>
+<audio id="audioElement"></audio>
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', loadRecommendations);
+
+async function loadRecommendations() {
+    try {
+        const res = await fetch('/api/recommendations/full');
+        const data = await res.json();
+        const container = document.getElementById('recommendations-list');
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon"></div>
+                    <div>Пока нет рекомендаций</div>
+                    <div style="margin-top: 8px; font-size: 13px;">Загрузите треки или подключите Spotify</div>
+                </div>
+            `;
+            return;
+        }
+
+        let html = `
+            <table class="track-table">
+                <thead>
+                    <tr>
+                        <th class="track-num">#</th>
+                        <th>Название</th>
+                        <th>Источник</th>
+                        <th>⏱</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.forEach((track, index) => {
+            const source = track.source || (track.is_spotify ? 'spotify' : 'local');
+            const sourceClass = source === 'spotify' ? 'spotify' : 'local';
+            const sourceText = source === 'spotify' ? 'Spotify' : 'Локальный';
+            const cover = track.cover || track.cover_emoji || '🎵';
+            const duration = track.duration || (source === 'spotify' ? '3:30' : '—:—');
+            
+            html += `
+                <tr onclick="playTrack('${source}', '${track.id || track.spotify_id}', '${esc(track.title)}', '${esc(track.artist)}', '${track.preview_url || ''}', '${esc(cover)}')">
+                    <td class="track-num">${index + 1}</td>
+                    <td>
+                        <div class="track-info">
+                            <div class="track-thumb">
+                                ${cover.includes('http') ? `<img src="${cover}">` : cover}
+                            </div>
+                            <div>
+                                <div class="track-name">${esc(track.title)}</div>
+                                <div class="track-artist">${esc(track.artist)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="track-source ${sourceClass}">
+                            <span>${source === 'spotify' ? '🔵' : '🟣'}</span>
+                            <span>${sourceText}</span>
+                        </span>
+                    </td>
+                    <td class="track-duration">${duration}</td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+        
+    } catch (err) {
+        console.error('Error:', err);
+        document.getElementById('recommendations-list').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">❌</div>
+                <div>Ошибка загрузки</div>
+            </div>
+        `;
+    }
+}
+
+function esc(text) {
+    if (!text) return '';
+    return String(text).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function toggleTheme() {
+    const h = document.documentElement;
+    const n = h.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    h.setAttribute('data-theme', n);
+    localStorage.setItem('theme', n);
+    document.querySelectorAll('.theme-icon').forEach(i => {
+        i.textContent = n === 'light' ? '☀️' : '🌙';
+    });
+}
+
+function togglePlay() {
+    const a = document.getElementById('audioElement');
+    const b = document.getElementById('playPauseBtn');
+    if (a.paused) {
+        a.play();
+        b.textContent = '⏸';
+    } else {
+        a.pause();
+        b.textContent = '▶';
+    }
+}
+
+function stopPlayback() {
+    const a = document.getElementById('audioElement');
+    a.pause();
+    a.currentTime = 0;
+}
+
+function playTrack(source, id, title, artist, preview, cover) {
+    const audio = document.getElementById('audioElement');
+    const btn = document.getElementById('playPauseBtn');
+    const titleEl = document.getElementById('playerTrackName');
+    const artistEl = document.getElementById('playerTrackArtist');
+
+    stopPlayback();
+
+    if (source === 'spotify') {
+        if (!preview) {
+            showToast('🔒 Spotify трек без превью', 'error');
+            return;
+        }
+        audio.src = preview;
+    } else {
+        audio.src = `/api/play/${id}`;
+    }
+
+    audio.play().then(() => {
+        titleEl.textContent = title;
+        artistEl.textContent = artist;
+        btn.textContent = '⏸';
+        showToast(`▶️ ${title}`, 'success');
+    }).catch(err => {
+        console.error(err);
+        showToast('❌ Ошибка воспроизведения', 'error');
+    });
+}
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) {
+        console.log(message);
+        return;
+    }
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 300);
+    }, 3200);
+}
+</script>
+</body>
+</html>

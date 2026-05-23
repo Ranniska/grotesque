@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест аудио</title>
+</head>
+<body style="background:#000;color:#fff;padding:20px;font-family:monospace">
+    <h1>Тест воспроизведения</h1>
+    <div id="info"></div>
+    <audio id="testAudio" controls style="width:100%;margin-top:20px">
+        Ваш браузер не поддерживает audio
+    </audio>
+    <div id="log" style="margin-top:20px;white-space:pre-wrap"></div>
+    
+    <script>
+        const info = document.getElementById('info');
+        const log = document.getElementById('log');
+        const audio = document.getElementById('testAudio');
+        
+        function addLog(msg) {
+            log.textContent += msg + '\n';
+            console.log(msg);
+        }
+        
+        async function test() {
+            addLog('🔍 Загрузка списка треков...');
+            
+            try {
+                const res = await fetch('/api/songs');
+                const songs = await res.json();
+                
+                addLog(`✅ Найдено треков: ${songs.length}`);
+                
+                if (songs.length === 0) {
+                    info.innerHTML = '<p style="color:red">❌ В базе нет треков!</p>';
+                    return;
+                }
+                
+                const song = songs[0];
+                info.innerHTML = `
+                    <p><strong>Трек:</strong> ${song.title} - ${song.artist}</p>
+                    <p><strong>Файл:</strong> ${song.filename}</p>
+                    <p><strong>URL:</strong> /api/play/${song.id}</p>
+                `;
+                
+                const audioUrl = `/api/play/${song.id}`;
+                addLog(`🎵 Загрузка: ${audioUrl}`);
+                
+                audio.src = audioUrl;
+                
+                audio.onloadeddata = () => {
+                    addLog('✅ Аудио загружено!');
+                    addLog(`   Длительность: ${audio.duration} сек`);
+                };
+                
+                audio.onerror = (e) => {
+                    addLog('❌ Ошибка загрузки!');
+                    addLog(`   ${audio.error?.message || 'Unknown error'}`);
+                };
+                
+                audio.play().then(() => {
+                    addLog('▶️  Воспроизведение началось');
+                }).catch(err => {
+                    addLog(`❌ Ошибка воспроизведения: ${err.message}`);
+                });
+                
+            } catch (err) {
+                addLog(`❌ Ошибка: ${err.message}`);
+            }
+        }
+        
+        test();
+    </script>
+</body>
+</html>

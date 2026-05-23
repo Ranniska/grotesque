@@ -1,0 +1,21 @@
+<svg xmlns="https://img1.picmix.com/output/stamp/normal/0/6/9/9/2009960_5b7bc.png" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff0040"/>
+      <stop offset="50%" style="stop-color:#8b0000"/>
+      <stop offset="100%" style="stop-color:#000000"/>
+    </linearGradient>
+  </defs>
+  <!-- Центральный шип -->
+  <polygon points="100,5 108,60 115,70 100,180 85,70 92,60" fill="url(#logoGrad)" stroke="#ff0040" stroke-width="1"/>
+  <!-- Левый шип -->
+  <polygon points="100,50 80,75 15,15 40,80 60,95 85,85" fill="url(#logoGrad)" stroke="#ff0040" stroke-width="1"/>
+  <!-- Правый шип -->
+  <polygon points="100,50 120,75 185,15 160,80 140,95 115,85" fill="url(#logoGrad)" stroke="#ff0040" stroke-width="1"/>
+  <!-- Нижний шип -->
+  <polygon points="100,140 108,150 100,195 92,150" fill="url(#logoGrad)" stroke="#ff0040" stroke-width="1"/>
+  <!-- Внутренний контур -->
+  <polygon points="100,25 104,65 100,170 96,65" fill="none" stroke="#ff0040" stroke-width="0.5" opacity="0.6"/>
+  <polygon points="98,55 82,75 30,25 50,78 68,90 88,82" fill="none" stroke="#ff0040" stroke-width="0.5" opacity="0.6"/>
+  <polygon points="102,55 118,75 170,25 150,78 132,90 112,82" fill="none" stroke="#ff0040" stroke-width="0.5" opacity="0.6"/>
+</svg>

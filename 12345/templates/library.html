@@ -1,0 +1,827 @@
+{% extends "base.html" %}
+
+{% block title %}Библиотека — grotesque{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ===== СТИЛИ БИБЛИОТЕКИ ===== */
+    .library-header {
+        padding: 40px 32px;
+        background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .library-title {
+        font-size: 48px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 24px;
+        background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .search-bar {
+        position: relative;
+        max-width: 800px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 16px 24px;
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        color: var(--text-primary);
+        border-radius: 8px;
+        font-size: 16px;
+        outline: none;
+        transition: all 0.3s;
+    }
+
+    .search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .library-tabs {
+        display: flex;
+        gap: 12px;
+        margin: 32px 32px 0;
+        padding: 0 32px;
+    }
+
+    .tab-btn {
+        padding: 12px 28px;
+        background: var(--bg-card);
+        border: 2px solid var(--border);
+        color: var(--text-secondary);
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+        box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .tab-content {
+        display: none;
+        padding: 32px;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .tracks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+    }
+
+    .track-card {
+        background: var(--bg-card);
+        border-radius: 8px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 1px solid var(--border);
+        position: relative;
+    }
+
+    .track-card:hover {
+        background: var(--bg-hover);
+        border-color: var(--accent);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .track-card.playing {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent), 0 8px 24px var(--accent-glow);
+    }
+
+    .track-cover {
+        width: 100%;
+        aspect-ratio: 1/1;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        position: relative;
+        background: var(--bg-secondary);
+    }
+
+    .track-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .track-cover .emoji {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 64px;
+        background: var(--bg-secondary);
+    }
+
+    .play-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .track-card:hover .play-overlay {
+        opacity: 1;
+    }
+
+    .play-overlay-btn {
+        width: 56px;
+        height: 56px;
+        background: var(--accent);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        transform: scale(0.8);
+        transition: transform 0.3s;
+    }
+
+    .track-card:hover .play-overlay-btn {
+        transform: scale(1);
+    }
+
+    .track-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .track-artist {
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .track-source {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: rgba(139, 92, 246, 0.15);
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 8px;
+        color: var(--accent);
+    }
+
+    .track-source.spotify {
+        background: rgba(30, 215, 96, 0.15);
+        color: #1ed760;
+    }
+
+    .albums-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .album-card {
+        background: var(--bg-card);
+        border-radius: 8px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 1px solid var(--border);
+        position: relative;
+    }
+
+    .album-card:hover {
+        background: var(--bg-hover);
+        border-color: var(--accent);
+        transform: translateY(-4px);
+    }
+
+    .album-cover {
+        width: 100%;
+        aspect-ratio: 1/1;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        position: relative;
+    }
+
+    .album-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .album-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .album-artist {
+        font-size: 13px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .album-tracks-count {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 4px;
+    }
+
+    /* Кнопки добавления/удаления */
+    .lib-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        opacity: 0;
+        transition: all 0.2s;
+        z-index: 10;
+        color: white;
+    }
+
+    .track-card:hover .lib-btn, .album-card:hover .lib-btn {
+        opacity: 1;
+    }
+
+    .lib-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .lib-btn.add {
+        background: rgba(0,0,0,0.6);
+    }
+    .lib-btn.add:hover { background: var(--accent); }
+
+    .lib-btn.remove {
+        background: var(--success);
+        opacity: 1;
+    }
+    .lib-btn.remove:hover { background: #ef4444; color: white; }
+
+    .empty-state {
+        grid-column: 1/-1;
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-muted);
+        background: var(--bg-card);
+        border-radius: 8px;
+        border: 2px dashed var(--border);
+    }
+
+    .empty-state-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+
+    /* Модальное окно */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.9);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="library-header">
+    <h1 class="library-title">📚 Библиотека</h1>
+    <div class="search-bar">
+        <input type="text" class="search-input" id="searchInput" placeholder="Поиск треков и альбомов...">
+    </div>
+</div>
+
+<div class="library-tabs">
+    <button class="tab-btn active" onclick="switchTab('recommended')">🤖 Рекомендуем вам</button>
+    <button class="tab-btn" onclick="switchTab('mylibrary')">📂 Моя библиотека</button>
+    <button class="tab-btn" onclick="switchTab('search')" id="searchTabBtn" style="display:none">🔍 Результаты поиска</button>
+</div>
+
+<!-- Tab: Recommended -->
+<div id="tab-recommended" class="tab-content active">
+    <div class="section-title">🎵 Рекомендации для вас</div>
+    <div class="tracks-grid" id="recommended-tracks">
+        <div class="empty-state">
+            <div class="empty-state-icon">🤖</div>
+            <div>Загрузка рекомендаций...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tab: My Library -->
+<div id="tab-mylibrary" class="tab-content">
+    <div class="section-title">🎵 Мои треки</div>
+    <div class="tracks-grid" id="my-tracks">
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <div>Библиотека пуста</div>
+        </div>
+    </div>
+
+    <div class="section-title">💿 Мои альбомы</div>
+    <div class="albums-grid" id="my-albums">
+        <div class="empty-state">
+            <div class="empty-state-icon">💿</div>
+            <div>Нет сохранённых альбомов</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tab: Search Results -->
+<div id="tab-search" class="tab-content">
+    <div class="section-title">🎵 Найденные треки</div>
+    <div class="tracks-grid" id="search-tracks">
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <div>Введите запрос для поиска</div>
+        </div>
+    </div>
+
+    <div class="section-title">💿 Найденные альбомы</div>
+    <div class="albums-grid" id="search-albums">
+        <div class="empty-state">
+            <div>Альбомы появятся здесь</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+let searchTimeout;
+
+// ===== ИНИЦИАЛИЗАЦИЯ (вызывается из base.html) =====
+window.initLibrary = function() {
+    console.log('📚 Library initialized');
+    loadRecommendations();
+    setupSearch();
+};
+
+// ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =====
+window.switchTab = function(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Если вызвано из HTML (onclick event), то event.target работает.
+    // Если вызвано программно, нужно найти кнопку.
+    if (typeof event !== 'undefined' && event.target) {
+        event.target.classList.add('active');
+    } else {
+        // Программное переключение (например, при поиске)
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            if(btn.textContent.toLowerCase().includes(tabName === 'recommended' ? 'рекоменд' : tabName === 'mylibrary' ? 'библиотека' : 'результат')) {
+                btn.classList.add('active');
+            }
+        });
+    }
+    
+    const tabEl = document.getElementById(`tab-${tabName}`);
+    if (tabEl) tabEl.classList.add('active');
+    
+    if (tabName === 'recommended') loadRecommendations();
+    if (tabName === 'mylibrary') loadMyLibrary();
+};
+
+// ===== ЗАГРУЗКА РЕКОМЕНДАЦИЙ =====
+async function loadRecommendations() {
+    const container = document.getElementById('recommended-tracks');
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤖</div><div>Загрузка...</div></div>';
+    
+    try {
+        const res = await fetch('/api/recommendations/full');
+        const data = await res.json();
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤖</div><div>Нет рекомендаций</div></div>';
+            return;
+        }
+        
+        // Формируем очередь
+        window.trackQueue = data.map(track => ({
+            source: track.source || (track.is_spotify ? 'spotify' : 'local'),
+            id: track.id || track.spotify_id,
+            title: track.title,
+            artist: track.artist,
+            cover: track.cover || track.cover_emoji || '🎵',
+            preview: track.preview_url || ''
+        }));
+        
+        container.innerHTML = data.map((track, index) => createTrackCard(track, false, index)).join('');
+    } catch (err) {
+        console.error('Error:', err);
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div>Ошибка загрузки</div></div>';
+    }
+}
+
+// ===== ЗАГРУЗКА МОЕЙ БИБЛИОТЕКИ =====
+async function loadMyLibrary() {
+    const tracksContainer = document.getElementById('my-tracks');
+    const albumsContainer = document.getElementById('my-albums');
+    
+    tracksContainer.innerHTML = '<div class="empty-state">Загрузка...</div>';
+    albumsContainer.innerHTML = '';
+    
+    try {
+        const res = await fetch('/api/library');
+        const data = await res.json();
+        
+        // Треки
+        if (data.tracks && data.tracks.length > 0) {
+            window.trackQueue = data.tracks.map(track => ({
+                source: track.source || 'local',
+                id: track.spotify_id || track.id,
+                title: track.title,
+                artist: track.artist,
+                cover: track.cover || '🎵',
+                preview: track.preview_url || ''
+            }));
+            tracksContainer.innerHTML = data.tracks.map((track, index) => createTrackCard(track, true, index)).join('');
+        } else {
+            tracksContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><div>Библиотека пуста</div></div>';
+        }
+        
+        // Альбомы
+        if (data.albums && data.albums.length > 0) {
+            albumsContainer.innerHTML = data.albums.map(album => createAlbumCard(album, true)).join('');
+        } else {
+            albumsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💿</div><div>Нет сохранённых альбомов</div></div>';
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        tracksContainer.innerHTML = '<div class="empty-state">Ошибка</div>';
+    }
+}
+
+// ===== ПОИСК =====
+function setupSearch() {
+    const input = document.getElementById('searchInput');
+    if (!input) return;
+    
+    input.addEventListener('input', function(e) {
+        clearTimeout(searchTimeout);
+        const query = e.target.value.trim();
+        
+        if (query.length < 2) {
+            document.getElementById('searchTabBtn').style.display = 'none';
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => performSearch(query), 500);
+    });
+}
+
+async function performSearch(query) {
+    document.getElementById('searchTabBtn').style.display = 'block';
+    document.getElementById('searchTabBtn').click();
+    
+    const tracksContainer = document.getElementById('search-tracks');
+    const albumsContainer = document.getElementById('search-albums');
+    
+    tracksContainer.innerHTML = '<div class="empty-state">🔎 Поиск...</div>';
+    albumsContainer.innerHTML = '';
+    
+    try {
+        const res = await fetch(`/api/search/all?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        
+        if (data.tracks && data.tracks.length > 0) {
+            tracksContainer.innerHTML = data.tracks.map(track => createTrackCard(track, false, -1)).join('');
+        } else {
+            tracksContainer.innerHTML = '<div class="empty-state">Треки не найдены</div>';
+        }
+        
+        if (data.albums && data.albums.length > 0) {
+            albumsContainer.innerHTML = data.albums.map(album => createAlbumCard(album, false)).join('');
+        } else {
+            albumsContainer.innerHTML = '<div class="empty-state">Альбомы не найдены</div>';
+        }
+    } catch (err) {
+        console.error('Search error:', err);
+        tracksContainer.innerHTML = '<div class="empty-state">Ошибка поиска</div>';
+    }
+}
+
+// ===== СОЗДАНИЕ КАРТОЧКИ ТРЕКА =====
+function createTrackCard(track, inLibrary = false, index = -1) {
+    const source = track.source || (track.is_spotify ? 'spotify' : 'local');
+    const id = source === 'spotify' ? (track.spotify_id || track.id) : track.id;
+    const title = track.title;
+    const artist = track.artist;
+    const cover = track.cover || track.cover_emoji || '🎵';
+    const preview = track.preview_url || '';
+    const isSpotify = source === 'spotify';
+    
+    // Определяем, играет ли этот трек
+    const isCurrent = window.currentTrackIndex === index && window.isPlaying;
+    
+    return `
+        <div class="track-card ${isCurrent ? 'playing' : ''}" data-index="${index}" onclick="playTrackByIndex(${index})">
+            ${inLibrary 
+                ? `<button class="lib-btn remove" onclick="event.stopPropagation(); removeFromLibrary('${source}', '${id}', '${escapeHtml(title)}', '${escapeHtml(artist)}', '${escapeHtml(cover)}', 'track')">✓</button>`
+                : `<button class="lib-btn add" onclick="event.stopPropagation(); addToLibrary('${source}', '${id}', '${escapeHtml(title)}', '${escapeHtml(artist)}', '${escapeHtml(cover)}', 'track')">+</button>`
+            }
+            <div class="track-cover">
+                ${cover.includes('http') ? `<img src="${cover}" alt="${escapeHtml(title)}">` : `<div class="emoji">${cover}</div>`}
+                <div class="play-overlay">
+                    <div class="play-overlay-btn">${isCurrent ? '⏸' : '▶'}</div>
+                </div>
+            </div>
+            <div class="track-title">${escapeHtml(title)}</div>
+            <div class="track-artist">${escapeHtml(artist)}</div>
+            ${isSpotify ? '<div class="track-source spotify">🔵 Spotify</div>' : '<div class="track-source">🟣 Локальный</div>'}
+        </div>
+    `;
+}
+
+// ===== СОЗДАНИЕ КАРТОЧКИ АЛЬБОМА =====
+function createAlbumCard(album, inLibrary = false) {
+    const safeId = album.spotify_id || album.id;
+    const safeName = album.name || album.title;
+    const safeArtist = album.artist;
+    const safeCover = album.cover || '';
+    
+    return `
+        <div class="album-card">
+            ${inLibrary 
+                ? `<button class="lib-btn remove" onclick="event.stopPropagation(); removeFromLibrary('spotify', '${safeId}', '${escapeHtml(safeName)}', '${escapeHtml(safeArtist)}', '${safeCover}', 'album')">✓</button>`
+                : `<button class="lib-btn add" onclick="event.stopPropagation(); addToLibrary('spotify', '${safeId}', '${escapeHtml(safeName)}', '${escapeHtml(safeArtist)}', '${safeCover}', 'album')">+</button>`
+            }
+            <div class="album-cover" onclick="viewAlbum('${safeId}', '${escapeHtml(safeName)}', '${escapeHtml(safeArtist)}', '${safeCover}')">
+                <img src="${safeCover}" alt="${escapeHtml(safeName)}">
+                <div class="play-overlay">
+                    <div class="play-overlay-btn">👁️</div>
+                </div>
+            </div>
+            <div class="album-title" onclick="viewAlbum('${safeId}', '${escapeHtml(safeName)}', '${escapeHtml(safeArtist)}', '${safeCover}')">${escapeHtml(safeName)}</div>
+            <div class="album-artist">${escapeHtml(safeArtist)}</div>
+            ${album.total_tracks ? `<div class="album-tracks-count">${album.total_tracks} трек.</div>` : ''}
+            <button class="play-overlay-btn" style="position:absolute; bottom:12px; right:12px; width:40px; height:40px; font-size:18px;" onclick="event.stopPropagation(); playAlbum('${safeId}', '${escapeHtml(safeName)}', '${escapeHtml(safeArtist)}', '${safeCover}')">▶</button>
+        </div>
+    `;
+}
+
+// ===== ДОБАВЛЕНИЕ В БИБЛИОТЕКУ =====
+window.addToLibrary = async function(source, id, title, artist, cover, type) {
+    try {
+        const res = await fetch('/api/library/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                source: source,
+                spotify_id: id,
+                id: id,
+                title: title,
+                name: title,
+                artist: artist,
+                cover: cover,
+                type: type
+            })
+        });
+        
+        const result = await res.json();
+        
+        if (res.ok || result.error === 'Уже в библиотеке') {
+            showToast('✅ Добавлено в библиотеку', 'success');
+            // Обновляем вид если мы в библиотеке
+            if (document.getElementById('tab-mylibrary').classList.contains('active')) {
+                loadMyLibrary();
+            } else {
+                // Просто меняем кнопку визуально
+                event.target.textContent = '✓';
+                event.target.className = 'lib-btn remove';
+            }
+        } else {
+            showToast('❌ ' + result.error, 'error');
+        }
+    } catch (err) {
+        console.error('Add error:', err);
+        showToast('❌ Ошибка сети', 'error');
+    }
+};
+
+// ===== УДАЛЕНИЕ ИЗ БИБЛИОТЕКИ =====
+window.removeFromLibrary = async function(source, id, title, artist, cover, type) {
+    if (!confirm(`Удалить "${title}" из библиотеки?`)) return;
+    
+    try {
+        const res = await fetch('/api/library/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                source: source,
+                spotify_id: id,
+                id: id,
+                type: type
+            })
+        });
+        
+        const result = await res.json();
+        
+        if (res.ok) {
+            showToast('✅ Удалено из библиотеки', 'success');
+            loadMyLibrary(); // Перезагружаем список
+        } else {
+            showToast('❌ ' + result.error, 'error');
+        }
+    } catch (err) {
+        console.error('Remove error:', err);
+        showToast('❌ Ошибка сети', 'error');
+    }
+};
+
+// ===== ПРОСМОТР АЛЬБОМА =====
+window.viewAlbum = async function(albumId, albumName, artist, cover) {
+    // Удаляем старое модальное окно если есть
+    const oldModal = document.getElementById('albumModal');
+    if (oldModal) oldModal.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'albumModal';
+    modal.className = 'modal-overlay';
+    
+    modal.innerHTML = `
+        <div style="background: var(--bg-card); border-radius: 12px; padding: 32px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 0 50px rgba(0,0,0,0.5);">
+            <div style="display: flex; gap: 20px; margin-bottom: 24px; align-items: center;">
+                <img src="${cover}" style="width: 120px; height: 120px; border-radius: 8px; object-fit: cover; box-shadow: 0 8px 20px rgba(0,0,0,0.5);">
+                <div>
+                    <h3 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 900;">${albumName}</h3>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 16px;">${artist}</p>
+                </div>
+            </div>
+            <div id="albumTracksList" style="margin-bottom: 24px;">
+                <div style="text-align:center; padding: 20px; color: var(--text-muted);">Загрузка треков...</div>
+            </div>
+            <button id="closeAlbumModal" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; text-transform: uppercase;">Закрыть</button>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Обработчик закрытия
+    document.getElementById('closeAlbumModal').addEventListener('click', () => modal.remove());
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    
+    // Загружаем треки
+    try {
+        const token = window.spotifyToken;
+        if (!token) throw new Error('No token');
+        
+        const res = await fetch(`https://api.spotify.com/v1/albums/${albumId}/tracks`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        
+        const list = document.getElementById('albumTracksList');
+        if (data.items && data.items.length > 0) {
+            list.innerHTML = data.items.map((t, i) => {
+                const trackName = t.name.replace(/"/g, '&quot;');
+                const duration = formatTime(t.duration_ms / 1000);
+                return `
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.2s;"
+                         class="album-track-item"
+                         data-track-id="${t.id}"
+                         data-track-name="${trackName}"
+                         data-track-preview="${t.preview_url || ''}">
+                        <span style="width: 24px; color: var(--text-muted); font-weight: 600;">${i + 1}</span>
+                        <span style="flex: 1; font-weight: 500;">${trackName}</span>
+                        <span style="color: var(--text-muted); font-size: 13px;">${duration}</span>
+                        <span style="font-size: 18px; color: var(--accent);">▶</span>
+                    </div>
+                `;
+            }).join('');
+            
+            // Добавляем обработчики
+            setTimeout(() => {
+                document.querySelectorAll('.album-track-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const trackId = this.getAttribute('data-track-id');
+                        const trackName = this.getAttribute('data-track-name');
+                        const preview = this.getAttribute('data-track-preview');
+                        
+                        modal.remove();
+                        playSpotifyTrack(trackId, trackName, artist, cover, preview);
+                    });
+                });
+            }, 50);
+        } else {
+            list.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">Нет треков</div>';
+        }
+    } catch (err) {
+        console.error('Album tracks error:', err);
+        document.getElementById('albumTracksList').innerHTML = '<div style="color: var(--error); text-align: center; padding: 20px;">Ошибка загрузки треков</div>';
+    }
+};
+
+// ===== ВОСПРОИЗВЕДЕНИЕ АЛЬБОМА (ПОЛНОСТЬЮ) =====
+window.playAlbum = async function(albumId, albumName, artist, cover) {
+    if (!albumId) { showToast('❌ Альбом не найден', 'error'); return; }
+    const token = window.spotifyToken;
+    if (!token) { showToast('🔒 Spotify не подключён', 'error'); return; }
+    
+    showToast('📀 Загрузка альбома...', 'info');
+    
+    try {
+        const res = await fetch(`https://api.spotify.com/v1/albums/${albumId}/tracks`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        
+        if (data.items && data.items.length > 0) {
+            // Формируем очередь треков альбома
+            window.albumTrackQueue = data.items.map(t => ({
+                id: t.id,
+                name: t.name,
+                artist: artist,
+                cover: cover,
+                preview_url: t.preview_url
+            }));
+            
+            window.isAlbumMode = true;
+            window.albumCurrentIndex = 0;
+            window.currentSource = 'spotify';
+            
+            // Играем первый трек
+            const first = window.albumTrackQueue[0];
+            await playSpotifyTrack(first.id, first.name, first.artist, first.cover, first.preview_url);
+            showToast(`▶️ Альбом: ${albumName}`, 'success');
+        } else {
+            showToast('❌ В альбоме нет треков', 'error');
+        }
+    } catch (err) {
+        showToast('❌ Ошибка воспроизведения альбома', 'error');
+    }
+};
+</script>
+{% endblock %}
